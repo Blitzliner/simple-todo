@@ -51,6 +51,28 @@ object AppIcons {
         }
     }
 
+    /** Geschlossener (gefüllter) Ordner – Gegenstück zum offenen [Folder]. */
+    val FolderClosed: ImageVector by lazy {
+        icon("FolderClosed") {
+            moveTo(10f, 4f); horizontalLineTo(4f)
+            curveTo(2.9f, 4f, 2.01f, 4.9f, 2.01f, 6f); lineTo(2f, 18f)
+            curveTo(2f, 19.1f, 2.9f, 20f, 4f, 20f); horizontalLineTo(20f)
+            curveTo(21.1f, 20f, 22f, 19.1f, 22f, 18f); verticalLineTo(8f)
+            curveTo(22f, 6.9f, 21.1f, 6f, 20f, 6f); horizontalLineTo(12f); close()
+        }
+    }
+
+    /** Geöffneter Ordner: Rückseite mit Reiter und schräg nach vorn geklappter Vorderseite. */
+    val FolderOpen: ImageVector by lazy {
+        icon("FolderOpen") {
+            moveTo(4f, 20f); quadTo(2f, 20f, 2f, 18f); verticalLineTo(6f)
+            quadTo(2f, 4f, 4f, 4f); horizontalLineTo(10f); lineTo(12f, 6f); horizontalLineTo(20f)
+            quadTo(22f, 6f, 22f, 8f); horizontalLineTo(11.175f); lineTo(9.175f, 6f); horizontalLineTo(4f)
+            verticalLineTo(18f); lineTo(6.4f, 10f); horizontalLineTo(23.5f); lineTo(20.925f, 18.575f)
+            quadTo(20.4f, 20f, 19f, 20f); horizontalLineTo(4f); close()
+        }
+    }
+
     val Today: ImageVector by lazy {
         icon("Today", PathFillType.EvenOdd) {
             moveTo(19f, 4f); horizontalLineTo(18f); verticalLineTo(2f); horizontalLineTo(16f); verticalLineTo(4f)

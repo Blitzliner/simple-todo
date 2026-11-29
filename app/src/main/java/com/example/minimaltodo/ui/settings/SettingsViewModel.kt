@@ -3,6 +3,7 @@ package com.example.minimaltodo.ui.settings
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.minimaltodo.data.backup.AutoBackup
 import com.example.minimaltodo.data.backup.ImportMode
 import com.example.minimaltodo.data.local.SortMode
 import com.example.minimaltodo.data.local.TodoEntity
@@ -28,6 +29,8 @@ sealed interface SettingsMessage {
     data object ExportFailed : SettingsMessage
     data class ImportDone(val count: Int) : SettingsMessage
     data object ImportFailed : SettingsMessage
+    data object BackupDone : SettingsMessage
+    data object BackupFailed : SettingsMessage
 }
 
 /** Eine gelesene, noch nicht angewendete Backup-Datei. */
@@ -37,6 +40,7 @@ class SettingsViewModel(
     private val repository: TodoRepository,
     private val settingsRepository: SettingsRepository,
     private val documents: DocumentIo,
+    private val autoBackup: AutoBackup? = null,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
@@ -55,6 +59,17 @@ class SettingsViewModel(
     fun setDefaultSort(mode: SortMode) = viewModelScope.launch { settingsRepository.setDefaultSort(mode) }
     fun setHideCompleted(hide: Boolean) = viewModelScope.launch { settingsRepository.setHideCompleted(hide) }
     fun setExportFormat(format: ExportFormat) = viewModelScope.launch { settingsRepository.setExportFormat(format) }
+
+    /** Sicherungsziel setzen (und gleich einmal sichern) bzw. mit null abschalten. */
+    fun setBackupTarget(uri: Uri?) = viewModelScope.launch {
+        settingsRepository.setBackupTarget(uri?.toString())
+        if (uri != null) autoBackup?.backupNow(uri.toString())
+    }
+
+    fun backupNow() = work {
+        val ok = autoBackup?.backupNow() ?: false
+        _message.value = if (ok) SettingsMessage.BackupDone else SettingsMessage.BackupFailed
+    }
 
     fun export(uri: Uri, format: ExportFormat) = work {
         try {

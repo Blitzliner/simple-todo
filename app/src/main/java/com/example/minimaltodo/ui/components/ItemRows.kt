@@ -6,12 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -112,15 +110,9 @@ fun ItemRow(
                 onClick = onClick,
             )
             .heightIn(min = 52.dp)
-            .padding(start = 4.dp + 20.dp * depth.coerceAtMost(MAX_INDENT_LEVELS), end = 12.dp),
+            .padding(start = 4.dp + 12.dp * depth.coerceAtMost(MAX_INDENT_LEVELS), end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showExpander) {
-            Expander(visible = hasChildren, expanded = expanded, onClick = { actions.onToggleExpand(item) })
-        } else {
-            Spacer(Modifier.width(8.dp))
-        }
-
         when (item.type) {
             TodoType.TODO -> {
                 val checkLabel = stringResource(R.string.a11y_done_checkbox, item.displayTitle)
@@ -133,7 +125,7 @@ fun ItemRow(
             TodoType.TEXT -> LeadingIcon { Icon(AppIcons.Notes, contentDescription = stringResource(R.string.type_text)) }
             TodoType.GROUP -> LeadingIcon {
                 Icon(
-                    AppIcons.Folder,
+                    if (showExpander && expanded && hasChildren) AppIcons.FolderOpen else AppIcons.FolderClosed,
                     contentDescription = stringResource(R.string.type_group),
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -160,12 +152,17 @@ fun ItemRow(
         }
 
         Badges(item)
+
+        // Gruppen klappen über das Ordner-Symbol; andere Einträge mit Unterpunkten behalten einen kleinen Pfeil.
+        if (showExpander && hasChildren && item.type != TodoType.GROUP) {
+            Expander(expanded = expanded, onClick = { actions.onToggleExpand(item) })
+        }
     }
 }
 
 @Composable
 private fun LeadingIcon(content: @Composable () -> Unit) {
-    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
         ) { content() }
@@ -173,15 +170,11 @@ private fun LeadingIcon(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Expander(visible: Boolean, expanded: Boolean, onClick: () -> Unit) {
-    if (!visible) {
-        Spacer(Modifier.width(36.dp))
-        return
-    }
+private fun Expander(expanded: Boolean, onClick: () -> Unit) {
     val label = stringResource(if (expanded) R.string.a11y_collapse else R.string.a11y_expand)
     Box(
         modifier = Modifier
-            .size(width = 36.dp, height = 48.dp)
+            .size(width = 32.dp, height = 48.dp)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics {
                 contentDescription = label
@@ -212,7 +205,7 @@ private fun ItemTitle(item: TodoEntity) {
                     text = preview,
                     style = if (hasTitle) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
                     color = if (hasTitle) colors.onSurfaceVariant else colors.onSurface,
-                    maxLines = if (hasTitle) 2 else 3,
+                    maxLines = if (hasTitle) 1 else 3,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -223,7 +216,7 @@ private fun ItemTitle(item: TodoEntity) {
             fontWeight = if (item.type == TodoType.GROUP) FontWeight.SemiBold else null,
             color = if (done) colors.onSurfaceVariant else colors.onSurface,
             textDecoration = if (done) TextDecoration.LineThrough else null,
-            maxLines = 3,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -232,15 +225,15 @@ private fun ItemTitle(item: TodoEntity) {
 /** Dezente Zusatzinfos: Fälligkeit, Priorität, Fortschritt. Alles auch als Text lesbar. */
 @Composable
 private fun MetaLine(item: TodoEntity, today: Long, todoTotal: Int, todoDone: Int) {
-    val due = item.dueDate
-    val showDue = due != null && item.type == TodoType.TODO
+    val due = item.dueDate.takeIf { item.type == TodoType.TODO }
+    val showDue = due != null
     val showPriority = item.priority != Priority.NONE && item.type == TodoType.TODO && !item.completed
     val showProgress = todoTotal > 0
     if (!showDue && !showPriority && !showProgress) return
 
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (showPriority) PriorityLabel(item.priority)
-        if (showDue && due != null) {
+        if (due != null) {
             val overdue = !item.completed && DateUtils.isOverdue(due, today)
             val dateText = relativeDate(due, today)
             val text = buildString {

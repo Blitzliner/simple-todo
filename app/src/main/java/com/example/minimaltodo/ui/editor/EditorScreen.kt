@@ -65,6 +65,7 @@ import com.example.minimaltodo.ui.components.DiscardChangesDialog
 import com.example.minimaltodo.ui.components.DueDateSelector
 import com.example.minimaltodo.ui.components.EmptyState
 import com.example.minimaltodo.ui.components.PrioritySelector
+import com.example.minimaltodo.ui.components.SyncedTextField
 import com.example.minimaltodo.ui.components.VoiceInputButton
 import com.example.minimaltodo.ui.common.appViewModel
 import com.example.minimaltodo.ui.theme.AppIcons
@@ -214,18 +215,18 @@ private fun ColumnScope.TodoEditor(
         checked = state.completed,
         onCheckedChange = onCompletedChange,
     )
-    OutlinedTextField(
+    SyncedTextField(
         value = draft.title,
         onValueChange = { v -> onChange { it.copy(title = v) } },
         label = { Text(stringResource(R.string.field_title)) },
-        singleLine = true,
+        maxLines = 6,
         isError = draft.title.isBlank(),
         trailingIcon = { VoiceInputButton(draft.title, { v -> onChange { it.copy(title = v) } }) },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onSave() }),
         modifier = Modifier.fillMaxWidth(),
     )
-    OutlinedTextField(
+    SyncedTextField(
         value = draft.content,
         onValueChange = { v -> onChange { it.copy(content = v) } },
         label = { Text(stringResource(R.string.field_note)) },
@@ -272,16 +273,16 @@ private fun ColumnScope.TodoEditor(
 @Composable
 private fun TextEditor(state: EditorUiState, onChange: ((EditorDraft) -> EditorDraft) -> Unit) {
     val draft = state.draft
-    OutlinedTextField(
+    SyncedTextField(
         value = draft.title,
         onValueChange = { v -> onChange { it.copy(title = v) } },
         label = { Text(stringResource(R.string.field_title_optional)) },
         trailingIcon = { VoiceInputButton(draft.title, { v -> onChange { it.copy(title = v) } }) },
-        singleLine = true,
+        maxLines = 6,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
         modifier = Modifier.fillMaxWidth(),
     )
-    OutlinedTextField(
+    SyncedTextField(
         value = draft.content,
         onValueChange = { v -> onChange { it.copy(content = v) } },
         label = { Text(stringResource(R.string.field_text)) },
@@ -296,12 +297,12 @@ private fun TextEditor(state: EditorUiState, onChange: ((EditorDraft) -> EditorD
 
 @Composable
 private fun GroupEditor(state: EditorUiState, onChange: ((EditorDraft) -> EditorDraft) -> Unit, onSave: () -> Unit) {
-    OutlinedTextField(
+    SyncedTextField(
         value = state.draft.title,
         onValueChange = { v -> onChange { it.copy(title = v) } },
         label = { Text(stringResource(R.string.field_name)) },
         trailingIcon = { VoiceInputButton(state.draft.title, { v -> onChange { it.copy(title = v) } }) },
-        singleLine = true,
+        maxLines = 6,
         isError = state.draft.title.isBlank(),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onSave() }),

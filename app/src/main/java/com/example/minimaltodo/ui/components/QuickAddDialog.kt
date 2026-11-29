@@ -79,9 +79,8 @@ fun QuickAddDialog(
                 .focusRequester(focusRequester),
             placeholder = { Text(stringResource(R.string.quick_add_placeholder)) },
             trailingIcon = { VoiceInputButton(current = text, onTextChange = { text = it }) },
-            singleLine = type != TodoType.TEXT,
             minLines = if (type == TodoType.TEXT) 3 else 1,
-            maxLines = if (type == TodoType.TEXT) 8 else 1,
+            maxLines = if (type == TodoType.TEXT) 8 else 4,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
                 imeAction = if (type == TodoType.TEXT) ImeAction.Default else ImeAction.Done,

@@ -157,6 +157,17 @@
     <string name="settings_export_hint">Als TXT, Markdown oder JSON-Backup speichern</string>
     <string name="settings_import_action">Importieren</string>
     <string name="settings_import_hint">JSON-Backup einlesen</string>
+    <string name="settings_backup">Automatische Sicherung</string>
+    <string name="backup_enable">Sicherungsdatei wählen</string>
+    <string name="backup_enable_hint">Die App hält eine JSON-Datei aktuell. Wähle sie z. B. in einem Dropbox-, OneDrive- oder Google-Drive-Ordner – deren App lädt sie hoch.</string>
+    <string name="backup_active">Sicherung aktiv – tippen für „Jetzt sichern“</string>
+    <string name="backup_last">Zuletzt gesichert: %1$s</string>
+    <string name="backup_never">Noch nicht gesichert</string>
+    <string name="backup_failed_state">Letzte Sicherung fehlgeschlagen. %1$s</string>
+    <string name="backup_change">Andere Datei wählen</string>
+    <string name="backup_disable">Sicherung beenden</string>
+    <string name="backup_done">Sicherung gespeichert</string>
+    <string name="backup_failed">Die Sicherung konnte nicht geschrieben werden.</string>
     <string name="settings_about">Über</string>
     <string name="settings_version">Version</string>
     <string name="settings_privacy">Datenschutz</string>

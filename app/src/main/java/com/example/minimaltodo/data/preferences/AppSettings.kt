@@ -18,6 +18,11 @@ data class AppSettings(
     val hideCompleted: Boolean = false,
     val exportFormat: ExportFormat = ExportFormat.JSON,
     val onboardingDone: Boolean = false,
+    /** Ziel der automatischen Sicherung (Dokument-URI, z. B. in Dropbox/OneDrive); null = aus. */
+    val backupUri: String? = null,
+    /** Zeitpunkt der letzten erfolgreichen Sicherung (ms), 0 = noch nie. */
+    val lastBackupAt: Long = 0L,
+    val backupFailed: Boolean = false,
 )
 
 /** Einstellungen (keine Todo-Daten!). */
@@ -27,5 +32,7 @@ interface SettingsRepository {
     suspend fun setDefaultSort(mode: SortMode)
     suspend fun setHideCompleted(hide: Boolean)
     suspend fun setExportFormat(format: ExportFormat)
+    suspend fun setBackupTarget(uri: String?)
+    suspend fun setBackupResult(at: Long, failed: Boolean)
     suspend fun setOnboardingDone(done: Boolean)
 }

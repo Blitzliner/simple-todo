@@ -1,5 +1,6 @@
 package com.example.minimaltodo.ui.settings
 
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -56,7 +57,7 @@ import com.example.minimaltodo.ui.components.sortModeLabel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
-    val viewModel = appViewModel { SettingsViewModel(it.todoRepository, it.settingsRepository, it.documentIo) }
+    val viewModel = appViewModel { SettingsViewModel(it.todoRepository, it.settingsRepository, it.documentIo, it.autoBackup) }
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val pendingImport by viewModel.pendingImport.collectAsStateWithLifecycle()
@@ -75,6 +76,19 @@ fun SettingsScreen(onBack: () -> Unit) {
             if (uri != null) viewModel.export(uri, format)
         }
     }
+    val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            } catch (_: Exception) {
+                // Nicht jeder Anbieter unterstützt dauerhafte Rechte – dann klappt ggf. nur die Sitzung.
+            }
+            viewModel.setBackupTarget(uri)
+        }
+    }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.readImport(uri)
     }
@@ -86,6 +100,8 @@ fun SettingsScreen(onBack: () -> Unit) {
             SettingsMessage.ExportFailed -> context.getString(R.string.export_failed)
             is SettingsMessage.ImportDone -> context.resources.getQuantityString(R.plurals.import_done, m.count, m.count)
             SettingsMessage.ImportFailed -> context.getString(R.string.import_failed)
+            SettingsMessage.BackupDone -> context.getString(R.string.backup_done)
+            SettingsMessage.BackupFailed -> context.getString(R.string.backup_failed)
         }
         viewModel.messageShown()
         snackbarHostState.showSnackbar(text)
@@ -172,6 +188,44 @@ fun SettingsScreen(onBack: () -> Unit) {
                 onClick = { importLauncher.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
                 enabled = !busy,
             )
+            HorizontalDivider()
+
+            Header(stringResource(R.string.settings_backup))
+            if (settings.backupUri == null) {
+                ClickableItem(
+                    title = stringResource(R.string.backup_enable),
+                    subtitle = stringResource(R.string.backup_enable_hint),
+                    onClick = { backupLauncher.launch("minimal-todo-backup.json") },
+                    enabled = !busy,
+                )
+            } else {
+                val last = if (settings.lastBackupAt > 0) {
+                    stringResource(
+                        R.string.backup_last,
+                        java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+                            .format(java.util.Date(settings.lastBackupAt)),
+                    )
+                } else {
+                    stringResource(R.string.backup_never)
+                }
+                ClickableItem(
+                    title = stringResource(R.string.backup_active),
+                    subtitle = if (settings.backupFailed) stringResource(R.string.backup_failed_state, last) else last,
+                    onClick = { viewModel.backupNow() },
+                    enabled = !busy,
+                )
+                ClickableItem(
+                    title = stringResource(R.string.backup_change),
+                    subtitle = null,
+                    onClick = { backupLauncher.launch("minimal-todo-backup.json") },
+                    enabled = !busy,
+                )
+                ClickableItem(
+                    title = stringResource(R.string.backup_disable),
+                    subtitle = null,
+                    onClick = { viewModel.setBackupTarget(null) },
+                )
+            }
             HorizontalDivider()
 
             Header(stringResource(R.string.settings_about))

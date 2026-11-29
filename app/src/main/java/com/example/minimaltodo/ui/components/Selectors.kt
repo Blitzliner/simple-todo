@@ -37,7 +37,6 @@ import com.example.minimaltodo.data.local.Priority
 import com.example.minimaltodo.util.DateUtils
 
 /** Keine / Niedrig / Mittel / Hoch als Segmented Buttons. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PrioritySelector(selected: Priority, onSelect: (Priority) -> Unit, modifier: Modifier = Modifier) {
     val options = listOf(
@@ -95,7 +94,7 @@ fun DueDateSelector(
                 selected = isCustom,
                 onClick = { showDatePicker = true },
                 label = {
-                    Text(if (isCustom && dueDate != null) DateUtils.formatDate(dueDate) else stringResource(R.string.due_pick))
+                    Text(dueDate?.takeIf { isCustom }?.let { DateUtils.formatDate(it) } ?: stringResource(R.string.due_pick))
                 },
             )
         }
